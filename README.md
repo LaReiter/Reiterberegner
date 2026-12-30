@@ -1,22 +1,17 @@
 # Boligberegner
 
-Et lille dansk program til boligkøb. Det svarer på to spørgsmål:
-**hvad koster boligen om måneden, og hvad er rådighedsbeløbet bagefter?**
+Et hjælpeværktøj til boligkøb, der bl.a. kan hjælpe med budget, valg af lån og give dig et overslag på dit rådighedsbeløb efter boligkøb.
 
-Du oplyser husstandens økonomi og boligen. Programmet sammenligner fire låntyper
-og lader dig skrue på udbetalingen og indkomsten.
+Du oplyser husstandens økonomi og information om boligen. Programmet sammenligner fire låntyper
+og lader dig skrue på bl.a. udbetalingen.
 
 ## Hent og start
-
-Programmet kan ikke køres fra denne side på GitHub. Du henter det ned og åbner det
-på din egen computer:
 
 1. Klik på den grønne knap **Code** øverst på siden, og vælg **Download ZIP**.
 2. Pak hele ZIP-filen ud. I Windows: højreklik på filen, og vælg **Udpak alle**.
 3. Dobbeltklik på `index.html` i den udpakkede mappe.
 
-Programmet åbner i din browser. Der skal ikke installeres noget, og det virker uden
-net.
+Programmet åbner i din browser. Der skal ikke installeres noget og køres offline.
 
 Mapperne `css`, `js` og `fonts` skal blive liggende ved siden af `index.html`.
 Åbner du `index.html` inde fra ZIP-filen uden at pakke ud, kommer siden frem uden
@@ -26,8 +21,7 @@ udseende og uden beregninger.
 
 Programmet har tre sider, som du skifter mellem øverst på skærmen.
 
-Alle felter er udfyldt med skøn på forhånd. Du kan derfor gå direkte til resultatet
-og bagefter rette de tal, du kender bedre.
+Alle felter er udfyldt på forhånd, og skal rettes til af brugeren.
 
 ### 1. Din økonomi
 
@@ -43,12 +37,12 @@ Pris, type, areal, kommune, ejerudgift og forbrug.
 
 ### 3. Resultat
 
-Rådighedsbeløbet om måneden, tegnet som møntstakke. Én mønt er 1.000 kr.
+Dit månedlige rådighedsbeløb.
 
 ![Resultatsiden med rådighedsbeløbet som møntstakke, de fire låntyper, to skydere og købet tegnet som et hus](billeder/resultat.png)
 
 Her vælger du låntype og skruer på udbetalingen og indkomsten. Alt regnes om med
-det samme. Længere nede står købet delt i udbetaling, realkreditlån og banklån,
+det samme. Længere er købet opdelt i udbetaling, realkreditlån og banklån,
 udgifterne de næste 30 år og boligens værdi om 10 år. Knappen **Om beregningen**
 nederst viser alle antagelser.
 
@@ -69,8 +63,8 @@ De fire ikoner øverst til højre er **Udskriv**, **Gem som fil**, **Hent fil** 
 **Skatter og afgifter gælder 2026.** De er kontrolleret mod officielle kilder den
 30. december 2026. Programmet er ikke opdateret til 2027.
 
-**Renter, kurser og bidragssatser er ikke kontrolleret.** De er udgangspunkter, som
-skifter fra dag til dag og fra institut til institut. Slå dagens rente og kurs op hos
+**Renter, kurser og bidragssatser er ikke kontrolleret.** De skifter fra dag til dag
+og fra institut til institut. Slå dagens rente og kurs op hos
 dit realkreditinstitut, og ret dem under **Flere valg** på resultatsiden, før du
 bruger tallene til en rigtig beslutning.
 
@@ -79,7 +73,7 @@ Kilder, regnemetoder og forenklinger står i [ANTAGELSER.md](ANTAGELSER.md).
 ## Dine tal bliver hos dig
 
 Programmet sender ingenting over nettet. Det, du taster, gemmes kun i din egen
-browser og er der igen, næste gang du åbner programmet.
+browser til næste gang du åbner programmet.
 
 Skifter du browser eller computer, følger tallene ikke med. Brug **Gem som fil** til
 at tage dem med og **Hent fil** til at læse dem ind igen. Filen hedder
@@ -111,7 +105,7 @@ Du skal bruge `index.html`, `css`, `js` og `fonts`, men kun åbne `index.html`.
 
 ## Hvis du vil ændre noget
 
-Programmet er ren HTML, CSS og JavaScript uden biblioteker og uden byggetrin. Du
+Programmet er skrevet i HTML, CSS og JavaScript uden biblioteker og uden byggetrin. Du
 retter en fil i en teksteditor og genindlæser siden.
 
 - **Nye satser eller et nyt år:** ret `js/satser.js` og `js/kommuner.js`, og sæt
