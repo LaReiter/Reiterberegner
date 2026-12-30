@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boligberegner</title>
+<meta name="description" content="Beregn månedlige boligudgifter og rådighedsbeløb ved boligkøb med forskellige låntyper og udbetalinger.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-visning="koeber">
+
+<!-- ==================================================================== -->
+<!--  TOPPEN: navn, de tre sider og infoknappen                           -->
+<!-- ==================================================================== -->
+<header class="top">
+  <span class="navn">Boligberegner</span>
+  <span class="skel" aria-hidden="true"></span>
+
+  <nav class="trin" aria-label="Sider">
+    <button type="button" data-handling="gaa-til" data-side="koeber">Din økonomi</button>
+    <button type="button" data-handling="gaa-til" data-side="bolig">Boligen</button>
+    <button type="button" data-handling="gaa-til" data-side="resultat">Resultat</button>
+  </nav>
+
+  <!-- Værktøjerne: ikoner med teksten vist, når musen holdes over. -->
+  <div class="vaerktoej">
+    <button type="button" class="ikonknap" data-handling="print" aria-label="Udskriv" data-etiket="Udskriv">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>
+    </button>
+    <button type="button" class="ikonknap" data-handling="gem" aria-label="Gem som fil" data-etiket="Gem som fil">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M8 3v5h7V3"/><path d="M7 21v-7h10v7"/></svg>
+    </button>
+    <button type="button" class="ikonknap" data-handling="hent-knap" aria-label="Hent fil" data-etiket="Hent fil">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v1"/><path d="M3 18l2.3-6.6A2 2 0 0 1 7.2 10H21a1 1 0 0 1 .95 1.3L20 18a2 2 0 0 1-1.9 1.4H4.4A1.4 1.4 0 0 1 3 18Z"/></svg>
+    </button>
+    <input type="file" accept=".json,application/json" data-handling="hent" hidden>
+    <button type="button" class="ikonknap" data-handling="nulstil" aria-label="Start forfra" data-etiket="Start forfra">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- ==================================================================== -->
+<!--  SIDE 1 — DIN ØKONOMI                                                -->
+<!-- ==================================================================== -->
+<div class="side" id="side-koeber">
+
+  <h1>Din økonomi</h1>
+
+  <section class="afsnit">
+    <div class="billede" id="husstand-billede"></div>
+
+    <div class="linje">
+      <span>Antal købere</span>
+      <span class="taeller">
+        <button type="button" class="rund" data-trin="antalKoebere" data-d="-1" aria-label="Færre købere">−</button>
+        <output data-taeller="antalKoebere"></output>
+        <button type="button" class="rund" data-trin="antalKoebere" data-d="1" aria-label="Flere købere">+</button>
+      </span>
+    </div>
+    <div class="linje">
+      <span>Hjemmeboende børn</span>
+      <span class="taeller">
+        <button type="button" class="rund" data-trin="antalBoern" data-d="-1" aria-label="Færre børn">−</button>
+        <output data-taeller="antalBoern"></output>
+        <button type="button" class="rund" data-trin="antalBoern" data-d="1" aria-label="Flere børn">+</button>
+      </span>
+    </div>
+  </section>
+
+  <section class="afsnit">
+    <h2>Indtægter</h2>
+
+    <label class="linje">
+      <span data-vis="loen1-navn">Bruttoløn pr. md.</span>
+      <span class="felt"><input type="text" id="f-loen1" data-felt="bruttoloen1" inputmode="numeric"><i>kr.</i></span>
+    </label>
+    <label class="linje" data-vis-hvis="toKoebere">
+      <span>Køber 2, brutto pr. md.</span>
+      <span class="felt"><input type="text" id="f-loen2" data-felt="bruttoloen2" inputmode="numeric"><i>kr.</i></span>
+    </label>
+
+    <h3>Andre indtægter pr. md., efter skat</h3>
+    <div class="raekkeliste" data-liste="indtaegter"></div>
+
+    <p class="sum-linje"><span>Efter skat pr. md.</span><b data-vis="indtaegt-sum"></b></p>
+  </section>
+
+  <section class="afsnit">
+    <h2>Faste udgifter pr. md.</h2>
+
+    <label class="linje">
+      <span>Internet, tv og mobil</span>
+      <span class="felt"><input type="text" id="f-internet" data-felt="internetTvMobil" inputmode="numeric"><i>kr.</i></span>
+    </label>
+    <label class="linje">
+      <span>Forsikringer</span>
+      <span class="felt"><input type="text" id="f-forsikringer" data-felt="forsikringer" inputmode="numeric"><i>kr.</i></span>
+    </label>
+    <label class="linje">
+      <span>Transport</span>
+      <span class="felt"><input type="text" id="f-transport" data-felt="transport" inputmode="numeric"><i>kr.</i></span>
+    </label>
+    <label class="linje">
+      <span>Abonnementer og øvrigt</span>
+      <span class="felt"><input type="text" id="f-abonnementer" data-felt="abonnementerOevrigt" inputmode="numeric"><i>kr.</i></span>
+    </label>
+    <label class="linje">
+      <span>Fagforening og A-kasse</span>
+      <span class="felt"><input type="text" id="f-fagforening" data-felt="fagforeningAkasseMd" inputmode="numeric"><i>kr.</i></span>
+    </label>
+    <label class="linje" data-vis-hvis="harBoern">
+      <span>Pasning og skole</span>
+      <span class="felt"><input type="text" id="f-pasning" data-felt="pasning" inputmode="numeric"><i>kr.</i></span>
+    </label>
+    <label class="linje">
+      <span>Andet fast</span>
+      <span class="felt"><input type="text" id="f-andetfast" data-felt="andetFast" inputmode="numeric"><i>kr.</i></span>
+    </label>
+
+    <h3>Egne poster</h3>
+    <div class="raekkeliste" data-liste="ekstraUdgifter"></div>
+
+    <p class="sum-linje"><span>I alt pr. md.</span><b data-vis="oevrige-sum"></b></p>
+  </section>
+
+  <section class="afsnit">
+    <h2>Opsparing og gæld</h2>
+
+    <label class="linje">
+      <span>Opsparing til købet</span>
+      <span class="felt"><input type="text" id="f-opsparing" data-felt="opsparing" inputmode="numeric"><i>kr.</i></span>
+    </label>
+
+    <h3>Eksisterende gæld</h3>
+    <div class="raekkeliste" data-liste="gaeld"></div>
+    <p class="sum-linje"><span>Ydelse i alt pr. md.</span><b data-vis="gaeld-sum"></b></p>
+  </section>
+
+  <footer class="side-fod">
+    <span class="fod-note" data-vis="koeber-note"></span>
+    <button type="button" class="knap primaer" data-handling="gaa-til" data-side="bolig">Videre til boligen</button>
+  </footer>
+</div>
+
+<!-- ==================================================================== -->
+<!--  SIDE 2 — BOLIGEN                                                    -->
+<!-- ==================================================================== -->
+<div class="side" id="side-bolig">
+
+  <h1>Boligen</h1>
+
+  <section class="afsnit">
+    <div class="billedvalg" role="group" aria-label="Boligtype">
+
+      <button type="button" class="billedkort" data-vaelg="boligtype" data-vaerdi="ejerlejlighed">
+        <svg viewBox="0 0 120 96" aria-hidden="true">
+          <rect x="30" y="8" width="60" height="82" rx="7" style="fill: var(--rs-cat-1)"/>
+          <path d="M66 8h17a7 7 0 0 1 7 7v68a7 7 0 0 1-7 7H66Z" style="fill: var(--rs-shade-1)"/>
+          <g style="fill: var(--rs-bg)">
+            <rect x="38" y="18" width="14" height="11" rx="3"/><rect x="68" y="18" width="14" height="11" rx="3"/>
+            <rect x="38" y="36" width="14" height="11" rx="3"/><rect x="68" y="36" width="14" height="11" rx="3"/>
+            <rect x="38" y="54" width="14" height="11" rx="3"/><rect x="68" y="54" width="14" height="11" rx="3"/>
+            <path d="M53 90V76a7 7 0 0 1 14 0v14Z"/>
+          </g>
+        </svg>
+        <span>Ejer&shy;lejlighed</span>
+      </button>
+
+      <button type="button" class="billedkort" data-vaelg="boligtype" data-vaerdi="raekkehus">
+        <svg viewBox="0 0 120 96" aria-hidden="true">
+          <g style="fill: var(--rs-muted); stroke: var(--rs-muted); stroke-width: 5; stroke-linejoin: round">
+            <path d="M5 48l19-22 19 22Z"/><path d="M41 48l19-22 19 22Z"/><path d="M77 48l19-22 19 22Z"/>
+          </g>
+          <rect x="8" y="46" width="104" height="44" rx="6" style="fill: var(--rs-cat-1)"/>
+          <path d="M78 46h28a6 6 0 0 1 6 6v32a6 6 0 0 1-6 6H78Z" style="fill: var(--rs-shade-1)"/>
+          <g style="fill: var(--rs-bg)">
+            <path d="M18 90V70a6 6 0 0 1 12 0v20Z"/><path d="M54 90V70a6 6 0 0 1 12 0v20Z"/><path d="M90 90V70a6 6 0 0 1 12 0v20Z"/>
+          </g>
+        </svg>
+        <span>Rækkehus</span>
+      </button>
+
+      <button type="button" class="billedkort" data-vaelg="boligtype" data-vaerdi="villa">
+        <svg viewBox="0 0 120 96" aria-hidden="true">
+          <rect x="82" y="14" width="11" height="26" rx="3" style="fill: var(--rs-muted)"/>
+          <path d="M8 48L60 10l52 38Z" style="fill: var(--rs-muted); stroke: var(--rs-muted); stroke-width: 6; stroke-linejoin: round"/>
+          <rect x="16" y="46" width="88" height="44" rx="6" style="fill: var(--rs-cat-1)"/>
+          <path d="M70 46h28a6 6 0 0 1 6 6v32a6 6 0 0 1-6 6H70Z" style="fill: var(--rs-shade-1)"/>
+          <g style="fill: var(--rs-bg)">
+            <path d="M40 90V68a7 7 0 0 1 14 0v22Z"/>
+            <rect x="76" y="58" width="18" height="15" rx="3"/>
+          </g>
+        </svg>
+        <span>Villa</span>
+      </button>
+
+    </div>
+
+    <label class="linje">
+      <span>Købspris</span>
+      <span class="felt bred"><input type="text" id="f-koebspris" data-felt="koebspris" inputmode="numeric"><i>kr.</i></span>
+    </label>
+    <p class="fejl" data-fejl="koebspris" hidden><span class="statusikon" data-status="kritisk" aria-hidden="true">✕</span>Skriv en købspris over 0 kr.</p>
+
+    <label class="linje">
+      <span>Boligareal</span>
+      <span class="felt"><input type="text" id="f-areal" data-felt="areal" inputmode="numeric"><i>m²</i></span>
+    </label>
+    <label class="linje">
+      <span>Kommune</span>
+      <span class="felt bred"><select id="f-kommune" data-felt="kommune"></select></span>
+    </label>
+    <label class="linje">
+      <span>Medlem af folkekirken</span>
+      <input type="checkbox" class="kryds" id="f-kirkeskat" data-felt="kirkeskat" data-type="bool">
+    </label>
+  </section>
+
+  <section class="afsnit">
+    <h2>Løbende udgifter pr. md.</h2>
+
+    <div class="linje">
+      <span><button type="button" class="term" data-handling="forklar" data-emne="ejerudgift">Ejerudgift</button></span>
+      <span class="felt"><input type="text" id="f-ejerudgift" data-felt="ejerudgiftRaa" inputmode="numeric" aria-label="Ejerudgift pr. måned"><i>kr.</i></span>
+    </div>
+    <label class="linje">
+      <span>Varme, vand og el</span>
+      <span class="felt"><input type="text" id="f-forbrug" data-felt="forbrug" inputmode="numeric"><i>kr.</i></span>
+    </label>
+  </section>
+
+  <footer class="side-fod">
+    <button type="button" class="knap stille" data-handling="gaa-til" data-side="koeber">Tilbage</button>
+    <button type="button" class="knap primaer" data-handling="gaa-til" data-side="resultat">Vis resultatet</button>
+  </footer>
+</div>
+
+<!-- ==================================================================== -->
+<!--  SIDE 3 — RESULTAT                                                   -->
+<!-- ==================================================================== -->
+<div class="resultat" id="resultat">
+
+  <!-- 1. Svaret: tallet, mønterne og de tre valg ----------------------- -->
+  <section class="svar" id="svar-panel">
+    <div class="svar-billede">
+      <h1>Rådighedsbeløb</h1>
+      <p class="noegletal">
+        <span class="hero" data-vis="hero"></span>
+        <span class="periode">pr. måned</span>
+        <button type="button" class="statusknap" data-handling="forklar" data-emne="raadighed"
+                data-vis="hero-status"></button>
+      </p>
+      <div class="moenter" id="moenter"></div>
+      <p class="lille">1 mønt = 1.000 kr.</p>
+    </div>
+
+    <div class="styring">
+      <div class="laanvalg" id="kort-grid" role="radiogroup" aria-label="Låntype"></div>
+
+      <div class="haandtag">
+        <div class="haandtag-hoved">
+          <label for="udbetaling-slider">Udbetaling</label>
+          <output data-vis="udbetaling"></output>
+        </div>
+        <input type="range" id="udbetaling-slider">
+      </div>
+
+      <div class="haandtag">
+        <div class="haandtag-hoved">
+          <label for="indkomst-slider">Indkomst før skat</label>
+          <output data-vis="indkomst"></output>
+        </div>
+        <input type="range" id="indkomst-slider" min="10" max="150" step="1">
+        <div class="haandtag-fod">
+          <span data-vis="indkomst-note"></span>
+          <button type="button" class="tekstknap" data-handling="nulstil-indkomst" hidden>Nulstil indkomst</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Købet --------------------------------------------------------- -->
+  <section class="del">
+    <h2>Købet</h2>
+    <div class="graf-hylster" id="finansiering-graf"></div>
+    <div class="vaerdier" id="finansiering-forklaring"></div>
+    <div class="laanliste" id="laan-tabel"></div>
+    <p class="kontant-svar" id="kontant-svar"></p>
+
+    <details class="fold">
+      <summary>Købsomkostninger</summary>
+      <div class="indhold"><table class="spec" id="omkostninger-tabel"></table></div>
+    </details>
+  </section>
+
+  <!-- 3. Tidslinjen ---------------------------------------------------- -->
+  <section class="del">
+    <div class="del-hoved">
+      <h2>De næste 30 år, kr. pr. måned</h2>
+      <button type="button" class="knap stille ingen-print" data-handling="vis-tabel"
+              aria-expanded="false" aria-controls="tidslinje-tabel">Vis tal</button>
+    </div>
+    <div class="graf-hylster" id="tidslinje-graf"></div>
+    <div id="tidslinje-tabel" hidden></div>
+  </section>
+
+  <!-- 4. Boligens værdi ------------------------------------------------ -->
+  <section class="del" id="formue-panel">
+    <h2>Boligens værdi om 10 år</h2>
+    <div class="graf-hylster" id="formue-graf"></div>
+    <div class="vaerdier" id="formue-svar"></div>
+
+    <details class="fold">
+      <summary>Regnestykket</summary>
+      <div class="indhold">
+        <table class="spec" id="formue-tabel"></table>
+        <p class="lille" id="formue-forbehold"></p>
+      </div>
+    </details>
+  </section>
+
+  <!-- 5. Detaljerne bag et klik ---------------------------------------- -->
+  <section class="del">
+    <details class="fold">
+      <summary>Alle tal</summary>
+      <div class="indhold">
+        <table class="spec" id="spec-tabel"></table>
+        <h3>Ejerudgiften delt op</h3>
+        <div class="regnestykke" id="ejerudgift-regnestykke"></div>
+      </div>
+    </details>
+
+    <details class="fold ingen-print">
+      <summary>Flere valg</summary>
+      <div class="indhold">
+
+
+        <h3>Boligens offentlige vurderinger</h3>
+        <label class="linje"><span>Ejendomsvurdering</span>
+          <span class="felt bred"><input type="text" id="j-vurdering" data-felt="ejendomsvurdering" inputmode="numeric"><i>kr.</i></span></label>
+        <label class="linje"><span>Grundværdi</span>
+          <span class="felt bred"><input type="text" id="j-grundvaerdi" data-felt="grundvaerdi" inputmode="numeric"><i>kr.</i></span></label>
+
+        <h3>Kommunale satser</h3>
+        <label class="linje"><span>Kommuneskat</span>
+          <span class="felt"><input type="text" id="j-kommuneskat" data-felt="kommuneskat" data-format="dec2" inputmode="decimal"><i>%</i></span></label>
+        <label class="linje"><span>Kirkeskat</span>
+          <span class="felt"><input type="text" id="j-kirkeskat" data-felt="kirkeskatPct" data-format="dec2" inputmode="decimal"><i>%</i></span></label>
+        <label class="linje"><span>Grundskyld</span>
+          <span class="felt"><input type="text" id="j-promille" data-felt="grundskyldspromille" data-format="dec1" inputmode="decimal"><i>‰</i></span></label>
+
+        <h3>Låntyper</h3>
+        <div id="laantype-felter"></div>
+
+        <h3>Banklån og renterisiko</h3>
+        <label class="linje"><span>Bankrente</span>
+          <span class="felt"><input type="text" id="j-bankrente" data-felt="bankRente" data-skala="100" data-format="dec2" inputmode="decimal"><i>%</i></span></label>
+        <label class="linje"><span>Banklånets løbetid</span>
+          <span class="felt"><input type="text" id="j-bankloebetid" data-felt="bankLoebetidAar" data-format="heltal" inputmode="numeric"><i>år</i></span></label>
+        <label class="linje"><span>Rentestress ved hver rentetilpasning</span>
+          <span class="felt"><input type="text" id="j-rentestress" data-felt="rentestressPct" data-format="dec1" inputmode="decimal"><i>pp.</i></span></label>
+
+        <h3>Indkomst og fradrag</h3>
+        <label class="linje"><span>Egen pension, andel af løn</span>
+          <span class="felt"><input type="text" id="j-pension" data-felt="pensionPct" data-format="dec1" inputmode="decimal"><i>%</i></span></label>
+        <label class="linje"><span>Befordringsfradrag pr. år, husstanden</span>
+          <span class="felt"><input type="text" id="j-befordring" data-felt="befordringsfradrag" inputmode="numeric"><i>kr.</i></span></label>
+        <label class="linje"><span>Børneydelse pr. barn pr. md.</span>
+          <span class="felt"><input type="text" id="j-boerneydelse" data-felt="boerneYdelse" inputmode="numeric"><i>kr.</i></span></label>
+        <label class="linje"><span>Overstyr nettoløn pr. md.</span>
+          <span class="felt"><input type="text" id="j-nettoloen" data-felt="nettoloenOverstyring" inputmode="numeric"><i>kr.</i></span></label>
+        <p class="lille" id="netto-hint"></p>
+
+        <h3>Boligens værdi om 10 år</h3>
+        <label class="linje"><span>Årlig prisvækst</span>
+          <span class="felt"><input type="text" id="j-prisvaekst" data-felt="prisvaekstPct" data-format="dec1" inputmode="decimal"><i>%</i></span></label>
+        <p class="lille" id="prisvaekst-hint"></p>
+        <label class="linje"><span>Mæglersalær</span>
+          <span class="felt"><input type="text" id="j-maegler" data-sats="salgsomkostninger.maeglerPct" data-skala="100" data-format="dec2" inputmode="decimal"><i>%</i></span></label>
+        <label class="linje"><span>Øvrige salgsudgifter</span>
+          <span class="felt"><input type="text" id="j-markedsfoering" data-sats="salgsomkostninger.markedsfoering" inputmode="numeric"><i>kr.</i></span></label>
+
+        <h3>Øvrige satser</h3>
+        <label class="linje"><span>Personfradrag pr. år</span>
+          <span class="felt"><input type="text" id="j-personfradrag" data-sats="skat.personfradrag" inputmode="numeric"><i>kr.</i></span></label>
+        <label class="linje"><span>Ejendomsværdiskat</span>
+          <span class="felt"><input type="text" id="j-evs" data-sats="ejendomsvaerdiskat.sats" data-skala="100" data-format="dec2" inputmode="decimal"><i>%</i></span></label>
+        <label class="linje"><span>Boligadvokat</span>
+          <span class="felt"><input type="text" id="j-advokat" data-sats="koebsomkostninger.boligadvokat" inputmode="numeric"><i>kr.</i></span></label>
+        <label class="linje"><span>Lånesagsgebyr</span>
+          <span class="felt"><input type="text" id="j-laanesag" data-sats="koebsomkostninger.laanesagsgebyr" inputmode="numeric"><i>kr.</i></span></label>
+      </div>
+    </details>
+
+    <button type="button" class="knap stille om-knap ingen-print" data-handling="info">
+      <span class="info-ikon" aria-hidden="true">i</span>Om beregningen
+    </button>
+  </section>
+
+</div>
+
+<!-- ==================================================================== -->
+<!--  BAG ET KLIK: om beregningen, og forklaringen af et fagord           -->
+<!-- ==================================================================== -->
+<dialog class="dialog" id="info-dialog" aria-labelledby="info-titel">
+  <div class="dialog-hoved">
+    <h2 id="info-titel">Om beregningen</h2>
+    <button type="button" class="luk" data-handling="luk-dialog" aria-label="Luk">×</button>
+  </div>
+  <ul id="antagelser-liste"></ul>
+</dialog>
+
+<dialog class="dialog lille-dialog" id="forklar-dialog" aria-labelledby="forklar-titel">
+  <div class="dialog-hoved">
+    <h2 id="forklar-titel"></h2>
+    <button type="button" class="luk" data-handling="luk-dialog" aria-label="Luk">×</button>
+  </div>
+  <p id="forklar-tekst"></p>
+</dialog>
+
+<div class="tip" id="tip" role="status" aria-live="polite"></div>
+
+<script src="js/satser.js"></script>
+<script src="js/kommuner.js"></script>
+<script src="js/prisudvikling.js"></script>
+<script src="js/format.js"></script>
+<script src="js/laan.js"></script>
+<script src="js/skat.js"></script>
+<script src="js/bolig.js"></script>
+<script src="js/formue.js"></script>
+<script src="js/migrer.js"></script>
+<script src="js/beregn.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
