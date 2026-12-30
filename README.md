@@ -1,4 +1,4 @@
-# Boligberegner
+# Reiterberegner
 
 Et hjælpeværktøj til boligkøb, der bl.a. kan hjælpe med budget, valg af lån og give dig et overslag på dit rådighedsbeløb efter boligkøb.
 
